@@ -1,0 +1,8 @@
+{
+  "name": "pondsworth",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-11-01",
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  "kv_namespaces": [{ "binding": "SAVES", "id": "f5d3aaded84e4c8e8effd3b014caa86a" }],
+  "observability": { "enabled": true }
+}
