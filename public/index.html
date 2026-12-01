@@ -1198,8 +1198,8 @@ document.addEventListener('click',e=>{
   case 'pvr':P.pr=id;render();break;
   case 'pvst':P.pv=+a.dataset.n;render();break;
   case 'gymgo':gymStart();break;
-  case 'col':A.col=a.dataset.c;render();break;
-  case 'sz':A.sz=+a.dataset.n;render();break;
+  case 'col':A.col=a.dataset.c;document.querySelectorAll('[data-act=col]').forEach(b=>b.classList.toggle('on',b===a));break;
+  case 'sz':A.sz=+a.dataset.n;document.querySelectorAll('[data-act=sz]').forEach(b=>b.classList.toggle('on',b===a));break;
   case 'undo':if(A.undo.length){A.snap=A.undo.pop();render()}break;
   case 'clr1':P.clr=1;render();break;case 'clr0':P.clr=0;render();break;
   case 'clr2':P.clr=0;A.snap=null;A.undo=[];render();break;
