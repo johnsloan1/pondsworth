@@ -91,6 +91,7 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
 /* room */
 .rhead{display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;align-items:center}
 .rhead img{width:110px}
+.roster{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px;margin-top:10px}.rcat{display:grid;justify-items:center;text-align:center;gap:2px;background:var(--bg);border:2px solid var(--ink);border-radius:14px;padding:8px}.rcat svg{width:100%;height:auto;max-width:130px}
 .banner{display:block;width:100%;height:auto;border:3px solid var(--ink);border-radius:18px;margin-bottom:16px;box-shadow:4px 5px 0 var(--ink)}
 .bub2{background:var(--card);border:2.5px solid var(--ink);border-radius:20px;padding:12px 16px;box-shadow:3px 4px 0 var(--ink);font-size:1.02em}
 .kids{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
@@ -860,7 +861,7 @@ let G=null;const RACK=10;
 const TAFFY_HIT=['TWEET! Eyes up!','That one had your name on it.','Hustle! HUSTLE!','I am not even trying.','Back in my day we dodged with our FACES.'];
 const TAFFY_MISS=['Lucky.','Hmph.','Stop moving!','Fine. FINE.'];
 function vGym(){
- return `<div class="wrap">${top('hall')}<h2 style="margin-bottom:12px">Gym</h2><div class="rhead"><img src="img/taffy-face.png" alt="Coach Taffy"><div class="bub2"><b>Coach Taffy:</b> ${esc(P.res?P.res:'Dodgeball. I throw, you dodge. Tap left, middle or right to move. When my rack is empty... well. Don\'t get any ideas.')}</div></div>
+ return `<div class="wrap">${top('hall')}<img class="banner" src="img/gym.jpg" alt="Cats playing dodgeball in the gym" style="max-height:190px;object-fit:cover;object-position:50% 40%"><h2 style="margin-bottom:12px">Gym</h2><div class="rhead"><img src="img/taffy-face.png" alt="Coach Taffy"><div class="bub2"><b>Coach Taffy:</b> ${esc(P.res?P.res:'Dodgeball. I throw, you dodge. Tap left, middle or right to move. When my rack is empty... well. Don\'t get any ideas.')}</div></div>
  <div style="margin-top:16px;position:relative"><canvas id="gym" class="gymc" aria-label="Dodgeball court"></canvas></div>
  <div class="row" style="margin-top:14px"><button class="btn gr" data-act="gymgo" id="gymgo">${P.res?'Play again':'Start'}</button></div><p class="hint">Tap a side of the court, swipe, or use the arrow keys.</p></div>`;
 }
@@ -910,8 +911,8 @@ function stepGym(dt){
  else if(G.ph==='pay'){
   for(const b of G.thr){if(!b.go&&G.stT>=b.at)b.go=1;if(b.go&&!b.done){b.z-=dt/.6;if(b.z<=0){b.done=1;G.hits++;G.flash=.15}}}
   if(G.thr.every(b=>b.done)&&!G.flat){G.flat=G.stT}
-  if(G.flat&&G.stT-G.flat>2.2){G.run=false;G.flat=0;const f=2+G.dodged;addFish(f);logIt({k:'gym',title:`dodged ${G.dodged} of ${RACK}`});
-   P.res=`${G.dodged===RACK?'Not one hit. Unbelievable.':G.bonks?`You got bonked ${G.bonks} time${G.bonks>1?'s':''}. Walk it off.`:''} You dodged ${G.dodged} of ${RACK}. Then your whole class pelted me. Here. +${f} fish. Ow.`;render()}}
+  if(G.flat&&G.stT-G.flat>2.2){G.run=false;G.flat=0;const f=G.dodged===RACK?3:2;addFish(f);logIt({k:'gym',title:`dodged ${G.dodged} of ${RACK}`});
+   P.res=`${G.dodged===RACK?'Not one hit. Unbelievable.':G.bonks?`You got bonked ${G.bonks} time${G.bonks>1?'s':''}. Walk it off.`:''} You dodged ${G.dodged} of ${RACK}. Then your whole class pelted me. Here. +${f} fish. Want more? Go study. Ow.`;render()}}
 }
 function drawTaffy(x,cx,fy,sc,arm,flat,t){
  const H=150*sc;x.save();x.translate(cx,fy);if(flat)x.scale(1.25,.38);
@@ -1127,6 +1128,7 @@ function vParent(){
  ${S.notes.length?S.notes.map((n,i)=>`<div style="border-top:1.5px solid var(--line);padding:10px 0;${n.read?'opacity:.7':''}"><div class="hint" style="margin:0">${esc(when(n.d))}${n.read?'':' · new'}</div><p style="margin:4px 0 8px;white-space:pre-wrap">${esc(n.text)}</p><div class="row">${n.read?'':`<button class="chip" data-act="nread" data-i="${i}">Mark read</button>`}<button class="chip" data-act="ndel" data-i="${i}">${P.ndel===i?'Tap again to delete':'Delete'}</button></div></div>`).join(''):'<p class="hint">No notes yet.</p>'}</div>
  <div class="row" style="margin-bottom:12px;gap:24px"><div><div class="disp" style="font-size:34px">${S.fish}</div><div class="hint" style="margin:0">fish</div></div><div><div class="disp" style="font-size:34px">${S.correct}</div><div class="hint" style="margin:0">right answers</div></div><div><div class="disp" style="font-size:34px">${S.log.filter(l=>l.k==='quiz').length}</div><div class="hint" style="margin:0">lessons played</div></div></div>
  <div class="lessons" style="margin-bottom:18px">${rooms}</div>
+ ${(()=>{const all=[];for(const r in S.students)for(const k of S.students[r])if(k&&k.co)all.push([k,r]);return `<div class="card" style="margin-bottom:18px"><h3>Her cats (${all.length})</h3>${all.length?`<div class="roster">${all.map(([k,r])=>`<div class="rcat">${catSvg(k.co)}<b>${esc(k.name||'Cat')}</b><span class="hint" style="margin:0">${r==='home'?'Home':esc((ROOMS[r]||{n:r}).n)}</span></div>`).join('')}</div>`:'<p class="hint">No cats yet.</p>'}</div>`})()}
  <div class="card" style="margin-bottom:18px"><h3>Preview a classroom</h3><p class="hint" style="margin:4px 0 10px">Just a look. This does not change her progress.</p><div class="chips">${RK.map(k=>`<button class="chip ${(P.pr||'science')===k?'on':''}" data-act="pvr" data-id="${k}">${ROOMS[k].n}</button>`).join('')}</div><div class="chips" style="margin-top:8px">${['Messy','Halfway','Clean','Clean with all items'].map((n,i)=>`<button class="chip ${(P.pv||0)===i?'on':''}" data-act="pvst" data-n="${i}">${n}</button>`).join('')}</div><div class="hallsc" style="margin-top:12px">${(()=>{const pr=P.pr||'science',pv=P.pv||0,kids=S.students[pr].length?S.students[pr]:COATS.slice(0,8).map((co,i)=>({id:'d'+i,name:'',co}));return drawRoom(pr,Math.min(2,pv),kids,pv===3?Object.fromEntries(DECO[pr].map(x=>[x[0],1])):(S.decor[pr]||{})).replace('data-act="pc"','')})()}</div></div>
  <div class="card"><h3>Recent activity</h3>${S.log.length?`<ul style="margin:8px 0 0;padding-left:20px">${S.log.slice(0,25).map(l=>`<li><span class="hint">${esc(when(l.d))}</span> ${esc(logText(l))}</li>`).join('')}</ul>`:'<p class="hint">Nothing yet.</p>'}</div>
  <div class="card" style="margin-top:18px"><h3>Move to the new website</h3>${WEB?`<p class="hint" style="margin:4px 0 10px">Paste the save you copied from the Claude version. This replaces everything here.</p><textarea id="imp" placeholder="Paste the save here" style="min-height:90px"></textarea><div class="row" style="margin-top:10px"><button class="btn" data-act="impsave">Bring it over</button></div>`:`<p class="hint" style="margin:4px 0 10px">Copies all lessons, students, fish and drawings so you can paste them into study.pondsworth.com.</p><button class="btn" data-act="expsave">Copy my save</button>${P.exp?`<textarea readonly style="min-height:90px;margin-top:10px" onclick="this.select()">${esc(P.exp)}</textarea><p class="hint">Copy everything in the box.</p>`:''}`}</div>
