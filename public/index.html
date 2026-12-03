@@ -92,6 +92,7 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .rhead{display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;align-items:center}
 .rhead img{width:110px}
 .roster{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px;margin-top:10px}.rcat{display:grid;justify-items:center;text-align:center;gap:2px;background:var(--bg);border:2px solid var(--ink);border-radius:14px;padding:8px}.rcat svg{width:100%;height:auto;max-width:130px}
+.fcard{width:100%;min-height:240px;display:grid;place-items:center;align-content:center;gap:10px;padding:26px 20px;border:3px solid var(--ink);border-radius:20px;background:var(--card);box-shadow:4px 5px 0 var(--ink);font:inherit;text-align:center;cursor:pointer}.fcard.flip{background:#fff6d8}.fcard .fside{font-size:1.45em;line-height:1.35}.fcard small{opacity:.75;max-width:40ch}.fcard em{font-style:normal;font-size:.8em;opacity:.55}
 .banner{display:block;width:100%;height:auto;border:3px solid var(--ink);border-radius:18px;margin-bottom:16px;box-shadow:4px 5px 0 var(--ink)}
 .bub2{background:var(--card);border:2.5px solid var(--ink);border-radius:20px;padding:12px 16px;box-shadow:3px 4px 0 var(--ink);font-size:1.02em}
 .kids{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
@@ -331,7 +332,7 @@ function render(){
  if(V==='hall'&&S.intro&&!S.starter){V='newkid';P={r:'home',starter:true,co:makeCo()}}
  else if(V==='hall'&&S.pending.length&&S.students[S.pending[0]].length<6){const r=S.pending.shift();save();V='newkid';P={r,first:S.students[r].length===0,co:makeCo()}}
  else if(V==='hall'&&S.pending.length){S.pending.shift();save()}
- const f={signin:vSignin,title:vTitle,story:vStory,wordle:vWordle,hall:vHall,scan:vScan,room:vRoom,quiz:vQuiz,sum:vSum,w1:vW1,gym:vGym,art:vArt,cafe:vCafe,door:vDoor,settings:vSettings,newkid:vNewKid,note:vNote,parent:vParent,library:vLibrary,pc:vPC,shop:vShop}[V]||vHall;
+ const f={cards:vCards,signin:vSignin,title:vTitle,story:vStory,wordle:vWordle,hall:vHall,scan:vScan,room:vRoom,quiz:vQuiz,sum:vSum,w1:vW1,gym:vGym,art:vArt,cafe:vCafe,door:vDoor,settings:vSettings,newkid:vNewKid,note:vNote,parent:vParent,library:vLibrary,pc:vPC,shop:vShop}[V]||vHall;
  $('#app').innerHTML=f();
  if(V==='gym')gymMount();if(V==='art')artMount();
  const pre=STORY[(P.i||0)+1];if(V==='story'&&pre&&pre.img){const im=new Image();im.src=`img/${pre.img}.jpg`}
@@ -470,18 +471,20 @@ function vScan(){
  <div id="tbox" ${P.tb?'':'hidden'} style="margin-top:14px"><textarea id="notes" placeholder="Paste or type the review questions or notes"></textarea><div class="row" style="margin-top:10px"><button class="btn gr" data-act="fromtext">Make the lesson</button></div></div>`:`<p class="hint">${sampleReady?(VISITOR?'Only the Boss account can add new lessons.':'Making lessons only works when this page is opened inside Claude, signed in.'):'Waking up Pondsworth…'}</p>`}</div></div>`;
 }
 function shrink(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const m=1400,sc=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(new Error('img')),'image/jpeg',.85)};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('img'))};im.src=u})}
+function borrowLine(){const pool=[];for(const r of RK)for(const L of S.lessons[r])for(const q of L.qs)if(q.c&&q.c.length<40)pool.push(q.c);if(pool.length<4)return '';const pick=shuf(pool).slice(0,14);return `\n  Real answers from her OTHER lessons you may borrow for a silly answer when one is funny out of place: ${pick.map(x=>JSON.stringify(x)).join(', ')}.`}
 function lessonPrompt(img,text){return `You are making a study lesson for a 13-year-old 7th grader in Texas from the study material ${img&&text?'in the attached images and the text below':img?'in the attached photo(s) of a test review, worksheet or notes':'below'}. The student is dyslexic, so keep wording short and plain.
 Rules:
 - Use only facts and concepts from the material. Cover every key fact, term and idea. Make 8 to 20 multiple-choice questions depending on how much material there is.
 - If the material has its own review questions, turn them into quiz questions. If an answer isn't written there, use standard 7th-grade knowledge that clearly matches the material.
-- Each question has exactly: one correct answer; two plausible wrong answers, similar in length and style to the correct one; and one silly answer that is obviously wrong and funny, kid-friendly, often about cats or frogs, never mean, gross or scary.
+- Each question has exactly: one correct answer; two plausible wrong answers, similar in length and style to the correct one; and one silly answer that is clearly wrong but clever, the kind a sharp 13-year-old enjoys spotting. Make it come from the topic itself: a wrong-era or wrong-place fact, a deadpan literal reading of the question, a real term from a different unit or subject that does not belong here, or a confidently absurd overstatement. Do NOT default to cats or frogs, and never sound babyish, cutesy or condescending. Nothing mean, gross or scary.${borrowLine()}
 - Short, clear questions. No "all of the above" or "none of the above". Answers under 12 words.
 - "explain": one friendly sentence under 20 words saying why the correct answer is right.
 - "terms": 4 to 10 key vocabulary words from the material for a fill-in-the-letters puzzle. Each "word" is ONE word, letters a-z only, 4 to 12 letters, lowercase. Each "clue" is a short question whose answer is exactly that word.
 - "room": which class this is for: "history" (Texas or US history, social studies), "science", "math", or "ela" (English, reading, writing, grammar).
 - "title": a short name for this unit, under 30 characters, like "Cell Parts" or "Texas Revolution".
 Reply with ONLY this JSON:
-{"room":"...","title":"...","questions":[{"q":"...","correct":"...","plausible":["...","..."],"silly":"...","explain":"...","skill":"(math only)","num":null,"check":null,"hint":"(math only)","variants":[]}],"terms":[{"word":"...","clue":"..."}]}
+{"room":"...","title":"...","questions":[{"q":"...","correct":"...","plausible":["...","..."],"silly":"...","explain":"...","group":"...","skill":"(math only)","num":null,"check":null,"hint":"(math only)","variants":[]}],"terms":[{"word":"...","clue":"..."}]}
+GROUPS: give every question a "group": a short flash-card category that fits this material, like "Vocabulary", "People", "Places", "Dates", "Causes & effects", "Short answer" or "Formulas". Use 2 to 5 groups across the lesson and reuse the exact same labels.
 MATH: if the material is math, ALSO give every question these fields:
 - "skill": the skill in 2 to 5 words, like "two-step equations" or "unit rate".
 - "num": the answer as a plain number (like 5, -2.5 or 0.75) when the answer is a number; otherwise null.
@@ -510,7 +513,7 @@ function parseLesson(t){
  const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)throw new Error('I got muddled reading that. Try again?');
  const j=JSON.parse(t.slice(a,b+1));if(j.error)throw new Error(String(j.error).slice(0,200));
  const s=v=>String(v??'').trim().slice(0,300);
- const qs=(Array.isArray(j.questions)?j.questions:[]).map(q=>{const o=mathQ(q,false);if(!o)return null;const alt=(Array.isArray(q.variants)?q.variants:[]).map(v=>mathQ(v,true)).filter(Boolean).slice(0,4);if(alt.length)o.alt=alt;Object.assign(o,{nw:0,st:0,last:''});if(q.skill)o.k=s(q.skill).slice(0,40);return o}).filter(Boolean).slice(0,25);
+ const qs=(Array.isArray(j.questions)?j.questions:[]).map(q=>{const o=mathQ(q,false);if(!o)return null;const alt=(Array.isArray(q.variants)?q.variants:[]).map(v=>mathQ(v,true)).filter(Boolean).slice(0,4);if(alt.length)o.alt=alt;Object.assign(o,{nw:0,st:0,last:''});if(q.skill)o.k=s(q.skill).slice(0,40);if(q.group)o.g=s(q.group).slice(0,24);return o}).filter(Boolean).slice(0,25);
  if(qs.length<3)throw new Error("I couldn't find enough to make a lesson. Try a clearer photo, or type the notes.");
  const terms=(Array.isArray(j.terms)?j.terms:[]).map(x=>({w:s(x.word).toLowerCase(),c:s(x.clue),done:0})).filter(x=>/^[a-z]{4,12}$/.test(x.w)&&x.c).slice(0,12);
  return {lesson:{id:uid(),title:s(j.title).slice(0,40)||'New lesson',qs,terms,rounds:0,made:Date.now()},room:RK.includes(j.room)?j.room:''};
@@ -566,7 +569,7 @@ function vRoom(){
  return `<div class="wrap">${top('hall')}<h2 style="color:${R.c};margin-bottom:12px">${esc(R.n)}</h2>
  <div class="rhead">${pondFace}<div class="bub2">${esc(P.say||(nw?`${nw} question${nw>1?'s':''} need${nw>1?'':'s'} a little more work. They will show up in your games.`:'The students are ready. Pick a lesson!'))}</div></div>
  ${RK.includes(r)?roomPanel(r):`<div class="card" style="margin-top:16px"><h3>Students</h3><div class="kids" style="margin-top:8px">${kids.map(k=>`<div class="kid">${catSvg(k.co)}<span>${esc(k.name)}</span></div>`).join('')||'<p class="hint">No one yet.</p>'}</div></div>`}
- <h3 style="margin:22px 0 10px">Lessons</h3>${nDone?`<p class="hint" style="margin:-4px 0 12px">${nDone} finished test${nDone>1?'s are':' is'} in the Library for midterm and final review.</p>`:''}${Ls.length?'':'<p>No current lessons. Add one when the next review sheet comes home.</p>'}<div class="lessons">${Ls.map(L=>{const p=mastery(L);return `<div class="card" style="display:grid;gap:8px"><h3>${esc(L.title)}</h3><div class="hint" style="margin:0">${L.qs.length} questions · played ${L.rounds}×</div><div class="bar"><i style="width:${p}%"></i></div><div class="hint" style="margin:0">${p}% learned</div><div class="row"><button class="btn" data-act="play" data-id="${esc(L.id)}">Play</button></div></div>`}).join('')}</div>
+ <h3 style="margin:22px 0 10px">Lessons</h3>${nDone?`<p class="hint" style="margin:-4px 0 12px">${nDone} finished test${nDone>1?'s are':' is'} in the Library for midterm and final review.</p>`:''}${Ls.length?'':'<p>No current lessons. Add one when the next review sheet comes home.</p>'}<div class="lessons">${Ls.map(L=>{const p=mastery(L);return `<div class="card" style="display:grid;gap:8px"><h3>${esc(L.title)}</h3><div class="hint" style="margin:0">${L.qs.length} questions · played ${L.rounds}×</div><div class="bar"><i style="width:${p}%"></i></div><div class="hint" style="margin:0">${p}% learned</div><div class="row"><button class="btn" data-act="play" data-id="${esc(L.id)}">Play</button><button class="btn alt" data-act="cards" data-id="${esc(L.id)}">Flash cards</button></div></div>`}).join('')}</div>
  ${terms?`<div class="card" style="margin-top:16px"><h3>Word Lock</h3><p style="margin:6px 0 12px">Fill in the missing letters of a study word. Solve it to earn fish.</p><button class="btn pk" data-act="w1">Play Word Lock</button></div>`:''}
  <div class="row" style="margin-top:18px"><button class="btn gr" data-act="go" data-v="scan">Add another lesson</button></div></div>`;
 }
@@ -597,7 +600,7 @@ async function moreMath(){
  const pick=Object.values(by).slice(0,6);P.busy=1;render();
  try{const pr=`Make new 7th-grade math practice problems for a dyslexic student. Keep wording short and plain.
 For EACH skill below, write 3 NEW problems with different numbers than the example. Same style and difficulty as the example.
-Each problem: "skill" (copy it exactly), "q", "correct", "plausible" (2 answers from real mistakes like a sign error or forgetting to divide), "silly" (a funny, kind, obviously wrong answer, often about cats or frogs), "explain" (one sentence under 20 words), "num" (the answer as a plain number, or null), "check" (an arithmetic expression with only numbers and + - * / ^ ( ) that equals the answer, worked out from the problem), "hint" (the first step only, never the answer). Double-check every answer.
+Each problem: "skill" (copy it exactly), "q", "correct", "plausible" (2 answers from real mistakes like a sign error or forgetting to divide), "silly" (clearly wrong but clever: a dry, absurd answer drawn from math itself, like a wrong unit, a famous constant, or a term from a different topic; not cats or frogs, never babyish), "explain" (one sentence under 20 words), "num" (the answer as a plain number, or null), "check" (an arithmetic expression with only numbers and + - * / ^ ( ) that equals the answer, worked out from the problem), "hint" (the first step only, never the answer). Double-check every answer.
 ${pick.map((q,i)=>`${i+1}. Skill: ${q.k}\n   Example: ${q.q}  Answer: ${q.c}`).join('\n')}
 Reply with ONLY JSON: {"problems":[...]}`;
   const r=await SAMPLE(pr,{modelTier:'default'}),t=r.text||'',a=t.indexOf('{'),b=t.lastIndexOf('}');const j=JSON.parse(t.slice(a,b+1));let n=0;
@@ -1077,7 +1080,7 @@ const anyDone=()=>RK.some(r=>S.lessons[r].some(L=>L.done));
 function vLibrary(){
  const groups=RK.map(r=>[r,S.lessons[r].filter(L=>L.done)]).filter(g=>g[1].length);
  return `<div class="wrap">${top('hall')}<h2 style="margin-bottom:12px;color:#a0643a">Library</h2><div class="rhead">${pondFace}<div class="bub2">Finished tests live here. Review them any time for midterms and finals. A few fish for each one, no pressure.</div></div>
- ${groups.map(([r,Ls])=>`<h3 style="margin:22px 0 10px;color:${ROOMS[r].c}">${ROOMS[r].n}</h3><div class="lessons">${Ls.map(L=>{const p=mastery(L),nw=L.qs.filter(q=>q.nw).length;return `<div class="card" style="display:grid;gap:8px"><h3>${esc(L.title)}</h3><div class="hint" style="margin:0">${L.qs.length} questions${nw?` · ${nw} to brush up on`:''}</div><div class="bar"><i style="width:${p}%"></i></div><div class="row"><button class="btn" data-act="play" data-id="${esc(L.id)}" data-r="${r}" data-rv="1">Review</button></div></div>`}).join('')}</div>`).join('')}</div>`;
+ ${groups.map(([r,Ls])=>`<h3 style="margin:22px 0 10px;color:${ROOMS[r].c}">${ROOMS[r].n}</h3><div class="lessons">${Ls.map(L=>{const p=mastery(L),nw=L.qs.filter(q=>q.nw).length;return `<div class="card" style="display:grid;gap:8px"><h3>${esc(L.title)}</h3><div class="hint" style="margin:0">${L.qs.length} questions${nw?` · ${nw} to brush up on`:''}</div><div class="bar"><i style="width:${p}%"></i></div><div class="row"><button class="btn" data-act="play" data-id="${esc(L.id)}" data-r="${r}" data-rv="1">Review</button><button class="btn alt" data-act="cards" data-id="${esc(L.id)}" data-r="${r}" data-back="library">Flash cards</button></div></div>`}).join('')}</div>`).join('')}</div>`;
 }
 
 /* ---------- shop & dress up ---------- */
@@ -1107,6 +1110,7 @@ const when=d=>{try{return new Date(d).toLocaleString([], {month:'short',day:'num
 function logText(l){const rn=l.r&&ROOMS[l.r]?ROOMS[l.r].n:'';
  if(l.k==='quiz')return `Played "${l.title}" (${rn}): ${l.first} of ${l.n} right first try, +${l.fish} fish`;
  if(l.k==='lesson')return `${l.by==='parent'?'You added':'She added'} "${l.title}" to ${rn}`;
+ if(l.k==='cards')return `Studied flash cards for "${l.title}"`;
  if(l.k==='word')return `Solved Word Lock "${l.title}" (${rn})`;
  if(l.k==='review')return `Reviewed "${l.title}" (${rn}): ${l.first} of ${l.n} right first try`;
  if(l.k==='done')return `You moved "${l.title}" to the Library`;
@@ -1136,6 +1140,22 @@ function vParent(){
 }
 
 /* ---------- settings ---------- */
+/* ---------- flash cards ---------- */
+function deckOf(L){const out=[];for(const q of L.qs){const g=q.g||(q.k?q.k.replace(/^./,c=>c.toUpperCase()):'Questions');out.push({g,f:q.q,b:q.c,e:q.e})}
+ for(const t of (L.terms||[]))if(t.word&&t.clue)out.push({g:'Vocabulary',f:t.clue,b:t.word});return out}
+function startCards(id,back){const L=S.lessons[P.r].find(x=>x.id===id);if(!L)return;const all=deckOf(L);
+ V='cards';P={r:P.r,id,back:back||'room',all,grp:'All',deck:shuf(all.slice()),i:0,flip:false,again:[],known:0};render()}
+function cardsGroup(g){P.grp=g;const src=g==='All'?P.all:P.all.filter(c=>c.g===g);P.deck=shuf(src.slice());P.i=0;P.flip=false;P.again=[];P.known=0;render()}
+function cardMark(ok){const c=P.deck[P.i];if(ok)P.known++;else P.again.push(c);P.i++;P.flip=false;
+ if(P.i>=P.deck.length&&P.again.length){P.deck=P.deck.concat(shuf(P.again));P.again=[]}
+ if(P.i>=P.deck.length){const L=S.lessons[P.r].find(x=>x.id===P.id);if(L&&L.fc!==today()){L.fc=today();addFish(2);P.paid=1}logIt({k:'cards',title:L?L.title:''});save()}render()}
+function vCards(){const L=S.lessons[P.r].find(x=>x.id===P.id),groups=['All',...new Set(P.all.map(c=>c.g))],done=P.i>=P.deck.length,c=P.deck[P.i];
+ return `<div class="wrap">${top(P.back,'',P.r)}<h2 style="margin-bottom:6px">${esc(L?L.title:'Flash cards')}</h2>
+ ${groups.length>2?`<div class="chips" style="margin:10px 0 14px">${groups.map(g=>`<button class="chip ${P.grp===g?'on':''}" data-act="cgrp" data-g="${esc(g)}">${esc(g)}${g==='All'?'':` <small>${P.all.filter(x=>x.g===g).length}</small>`}</button>`).join('')}</div>`:''}
+ ${done?`<div class="card" style="text-align:center;display:grid;gap:12px;justify-items:center">${pondFace}<h3>Deck done!</h3><p style="margin:0">You knew ${P.known} on the first try.${P.paid?' +2 fish.':''}</p><div class="row"><button class="btn" data-act="cgrp" data-g="${esc(P.grp)}">Go again</button><button class="link" data-act="go" data-v="${P.back}" data-r="${P.r}">Done</button></div></div>`
+ :`<div class="hint" style="margin:0 0 8px">${esc(c.g)} · ${P.i+1} of ${P.deck.length}</div>
+ <button class="fcard ${P.flip?'flip':''}" data-act="cflip" aria-label="Flip card"><span class="fside">${esc(P.flip?c.b:c.f)}</span>${P.flip&&c.e?`<small>${esc(c.e)}</small>`:''}<em>${P.flip?'answer':'tap to flip'}</em></button>
+ ${P.flip?`<div class="row" style="margin-top:14px;gap:10px"><button class="btn gr" data-act="cok">Knew it</button><button class="btn alt" data-act="cagain">Study again</button></div>`:''}`}</div>`}
 function vSignin(){
  return `<div class="wrap" style="max-width:520px"><div class="card" style="margin-top:8vh;display:grid;gap:14px;justify-items:center;text-align:center"><img src="img/pond-body.png" alt="" style="width:140px"><h2>Pondsworth School</h2><p class="hint" style="margin:0">for Real Cats</p>
  <input id="bpw" type="password" placeholder="Password" autocomplete="current-password" style="width:100%;font-size:20px;padding:12px 14px;border:2.5px solid var(--ink);border-radius:14px">
@@ -1179,6 +1199,11 @@ document.addEventListener('click',e=>{
   case 'play':if(a.dataset.r)P.r=a.dataset.r;startQuiz(id,a.dataset.rv==='1');break;
   case 'ans':answer(+a.dataset.i);break;
   case 'qpaw':usePaw();break;
+  case 'cards':if(a.dataset.r)P.r=a.dataset.r;startCards(id,a.dataset.back);break;
+  case 'cgrp':cardsGroup(a.dataset.g);break;
+  case 'cflip':P.flip=!P.flip;render();break;
+  case 'cok':cardMark(true);break;
+  case 'cagain':cardMark(false);break;
   case 'signin':{const pw=($('#bpw').value||'');if(!pw){P.msg='Type the password.';return render()}P.busy=1;P.msg='';render();api('/api/login',{method:'POST',body:JSON.stringify({password:pw})}).then(d=>{localStorage.setItem('pondsworth-auth',JSON.stringify({role:'boss',token:d.token}));location.reload()}).catch(e=>{P.busy=0;P.msg=e.message;render()});break}
   case 'visitor':localStorage.setItem('pondsworth-auth',JSON.stringify({role:'visitor'}));location.reload();break;
   case 'signout':localStorage.removeItem('pondsworth-auth');location.reload();break;
