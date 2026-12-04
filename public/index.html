@@ -92,6 +92,7 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .rhead{display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;align-items:center}
 .rhead img{width:110px}
 .roster{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px;margin-top:10px}.rcat{display:grid;justify-items:center;text-align:center;gap:2px;background:var(--bg);border:2px solid var(--ink);border-radius:14px;padding:8px}.rcat svg{width:100%;height:auto;max-width:130px}
+.pawimg{width:120px;height:auto;display:block}.pawbtn .pawimg{width:46px}
 .fcard{width:100%;min-height:240px;display:grid;place-items:center;align-content:center;gap:10px;padding:26px 20px;border:3px solid var(--ink);border-radius:20px;background:var(--card);box-shadow:4px 5px 0 var(--ink);font:inherit;text-align:center;cursor:pointer}.fcard.flip{background:#fff6d8}.fcard .fside{font-size:1.45em;line-height:1.35}.fcard small{opacity:.75;max-width:40ch}.fcard em{font-style:normal;font-size:.8em;opacity:.55}
 .banner{display:block;width:100%;height:auto;border:3px solid var(--ink);border-radius:18px;margin-bottom:16px;box-shadow:4px 5px 0 var(--ink)}
 .bub2{background:var(--card);border:2.5px solid var(--ink);border-radius:20px;padding:12px 16px;box-shadow:3px 4px 0 var(--ink);font-size:1.02em}
@@ -140,6 +141,7 @@ canvas{display:block;touch-action:none}
 .win{position:absolute;right:20px;top:18px;width:150px;height:96px;background:#141022;border:6px solid #a0643a;border-radius:8px;overflow:hidden}
 @keyframes flick{0%,86%,100%{opacity:1}88%{opacity:.2}90%{opacity:1}93%{opacity:.3}}
 .flicker{animation:flick 3.2s infinite}
+@keyframes lid{0%,93%,100%{opacity:0}95%,97%{opacity:1}}.lid{opacity:0;animation:lid 5.5s infinite}
 @keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
 .blink{transform-box:fill-box;transform-origin:center;animation:blink 4.4s infinite}
 .kid:nth-child(2n) .blink{animation-delay:1.3s}.kid:nth-child(3n) .blink{animation-delay:2.2s}
@@ -236,7 +238,7 @@ const WEAR={
  magnifier:['hand',`<path d="M150 200 L162 176" stroke="#7a5233" stroke-width="6" stroke-linecap="round"/><circle cx="168" cy="160" r="15" fill="#bfe3f7" fill-opacity=".5" stroke="#2b2140" stroke-width="4"/>`],
  sunflower:['hand',`<path d="M150 198 Q156 160 158 130" stroke="#3fa66b" stroke-width="4" fill="none"/>${[0,1,2,3,4,5,6,7].map(i=>{const a=i*Math.PI/4,x=(158+12*Math.cos(a)).toFixed(1),y=(124+12*Math.sin(a)).toFixed(1);return `<ellipse cx="${x}" cy="${y}" rx="6" ry="4" fill="#ffd36b" transform="rotate(${i*45} ${x} ${y})"/>`}).join('')}<circle cx="158" cy="124" r="7" fill="#7a5233"/>`]
 };
-const wearL=(w,slot)=>{if(!w)return '';const id=w[slot];const it=id&&WEAR[id];return it&&it[0]===slot?it[1]:''};
+const wearL=(w,slot)=>{if(!w)return '';const id=w[slot];const it=id&&WEAR[id];if(!it||it[0]!==slot)return '';const m=typeof WEARIMG!=='undefined'&&WEARIMG[id];return m?`<image href="img/wear/${id}.png" x="${m[0]}" y="${m[1]}" width="${m[2]}" height="${m[3]}" preserveAspectRatio="none"/>`:it[1]};
 const CL=[['tophat','Top hat',40],['crown','Crown',50],['wizard','Wizard hat',50],['flowers','Flower crown',30],['beanie','Beanie',25],['party','Party hat',20],['headbow','Hair bow',20],
  ['coonskin','Coonskin cap',0,'history'],['cowboy','Cowboy hat',0,'history'],['gradcap','Thinking cap',0,'math'],['beret','Poet beret',0,'ela'],
  ['roundglasses','Round glasses',25],['sunglasses','Sunglasses',30],['heartglasses','Heart glasses',30],['starglasses','Star glasses',30],['monocle','Monocle',35],
@@ -244,6 +246,8 @@ const CL=[['tophat','Top hat',40],['crown','Crown',50],['wizard','Wizard hat',50
  ['jeans','Jeans',30],['shorts','Gym shorts',25],['plaid','Plaid pants',35],['tutu','Tutu',35],
  ['balloon','Balloon',20],['fishstick','Fish on a stick',15],['book','Book',20],['wand','Magic wand',30],['icecream','Ice cream',20],['magnifier','Magnifying glass',25],['sunflower','Sunflower',20]];
 const SLOTN={head:'Hats',face:'Glasses',neck:'Neck',body:'Tops',pants:'Pants',hand:'Held in paw'};
+const WEARIMG={"cardigan":[63.0,142.0,74.0,72.5],"heartglasses":[71.4,89.5,57.2,21.0],"monocle":[103.0,85.3,38.5,64.9],"roundglasses":[57.9,86.5,84.2,31.0],"starglasses":[64.6,84.5,70.8,32.0],"sunglasses":[63.2,94.0,73.5,20.0],"balloon":[140.5,75.9,39.0,113.3],"book":[135.5,168.5,40.9,45.5],"fishstick":[148.0,149.2,35.5,10.1],"icecream":[138.5,158.6,29.0,54.9],"magnifier":[147.0,155.4,38.0,35.1],"sunflower":[140.0,133.0,36.0,38.6],"wand":[147.5,141.2,46.5,49.0],"beanie":[69.1,9.6,61.8,65.9],"beret":[63.7,37.0,59.5,40.5],"coonskin":[47.9,32.4,134.9,112.6],"cowboy":[48.0,10.6,104.2,62.9],"crown":[68.1,19.4,63.7,44.1],"flowers":[79.3,44.5,41.4,27.0],"gradcap":[41.9,-0.7,116.2,78.7],"headbow":[109.1,45.2,37.8,26.3],"party":[81.1,17.4,37.8,46.1],"tophat":[67.0,10.3,66.0,49.7],"wizard":[57.3,7.2,85.3,59.3],"bowtie":[83.3,138.5,33.4,19.0],"scarf":[78.1,136.5,43.9,53.0],"jeans":[60.5,186.5,78.5,55.0],"plaid":[60.5,186.5,78.5,55.0],"shorts":[60.5,186.5,79.0,37.0],"tutu":[48.5,194.5,103.0,35.0],"plaidskirt":[48.5,194.5,103.0,35.0],"fishbite":[148.0,143.0,35.5,22.4],"palette":[135.5,168.5,41.0,45.5],"aviator":[57.1,-3.6,85.8,79.1],"goggles":[74.1,86.5,51.8,31.0],"basket":[137.0,168.5,37.9,45.5],"camera":[135.5,177.5,41.0,27.5],"cargo":[60.5,186.5,79.0,37.0],"khaki":[60.5,186.5,79.0,37.0],"fishtoy":[147.5,150.1,46.5,31.2],"viking":[42.9,-3.7,114.1,77.2],"vikingfur":[44.2,-3.7,111.6,77.2]};
+for(const [id,slot,n,p] of [["plaidskirt","pants","Plaid school skirt",30],["fishbite","hand","Half-eaten fish stick",15],["palette","hand","Artist palette",35],["aviator","head","Aviator cap",40],["goggles","face","Aviator goggles",35],["basket","hand","Picnic basket",30],["camera","hand","Camera",45],["cargo","pants","Cargo shorts",30],["khaki","pants","Khaki shorts",25],["fishtoy","hand","Fish-on-a-stick toy",25],["viking","head","Viking helmet",50],["vikingfur","head","Furry Viking helmet",55]]){if(!WEAR[id]){WEAR[id]=[slot,''];CL.push([id,n,p])}}
 function tailSvg(co,noodle){const c=co.pts?co.d:co.f,K2=K;
  switch(co.tl){
   case 'up':return noodle('M130 194 Q158 176 150 124 Q148 106 160 100',10,c);
@@ -409,6 +413,7 @@ function vHall(){
  <details style="margin-top:14px"><summary>All rooms as a list</summary><div class="hall" style="margin-top:10px"><div class="doors">${doors.map(([id,n,k,c,st])=>`<button class="door" data-act="door" data-id="${id}">${doorSvg(k,c)}<span class="nm">${esc(n)}</span><span class="st">${esc(st)}</span></button>`).join('')}</div></div></details></div>`;
 }
 function hallSvg(){
+ if(ART_ROOMS)return hallImg();
  const X=(sd,s)=>500+sd*500*s,C=s=>300-300*s,F=s=>300+340*s,T=s=>300-56.8*s,s0=.13;
  const Q=(sd,s,v)=>[X(sd,s),T(s)+(F(s)-T(s))*v];
  const pts=a=>a.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
@@ -575,7 +580,8 @@ function vRoom(){
 }
 
 /* ---------- science lab scene ---------- */
-function pcSvg(lv){
+function pcSvg(lv,img,nolab){
+ if(img)return `<g class="hd" data-act="pc" role="button" tabindex="0" aria-label="The classroom computer"><g transform="translate(252 142) scale(.5)"><rect x="838" y="390" width="170" height="250" fill="#fff" fill-opacity="0"/>${nolab?'':'<rect x="846" y="398" width="156" height="34" rx="8" fill="#2b2140" opacity=".88"/><text x="924" y="423" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="600" font-size="24" fill="#fff">Computer</text>'}</g></g>`;
  const scr=lv>=2?'#163a24':'#4a4a4a';
  return `<g class="hd" data-act="pc" role="button" tabindex="0" aria-label="The classroom computer"><g transform="translate(252 142) scale(.5)"><rect x="838" y="540" width="162" height="20" rx="3" fill="#a0643a" stroke="${K}" stroke-width="2.5"/><rect x="850" y="560" width="12" height="80" fill="#7a5233"/><rect x="980" y="560" width="12" height="80" fill="#7a5233"/>
  <rect x="866" y="438" width="116" height="96" rx="10" fill="#d9d2c2" stroke="${K}" stroke-width="2.5"/><rect x="880" y="450" width="88" height="66" rx="6" fill="${scr}" stroke="${K}" stroke-width="2"/>
@@ -617,8 +623,8 @@ function startPractice(){
 const roomLevel=r=>Math.min(2,S.lessons[r].filter(L=>L.rounds>0).length);
 const SCI=[['microscope','Microscope',40],['beakers','Beaker rack',25],['bunsen','Bunsen burner',25],['periodic','Periodic table poster',30],['planets','Planets poster',30],['cell','Cell poster',30],['skeleton','Skeleton',60],['terrarium','Terrarium',45],['atom','Atom mobile',50]];
 const DECO={science:SCI,
- history:[['map','Map of Texas',35],['flag','Texas flag',30],['longhorn','Longhorn skull',35],['alamo','Alamo model',55],['coonskin','Coonskin cap',40,'Coonskin cap'],['cowboy','Cowboy hat',35,'Cowboy hat'],['bluebonnet','Bluebonnets',20],['banner','"Come and Take It" banner',40]],
- math:[['pi','Pi poster',25],['shapes','Geometry poster',25],['pizza','Fraction pizza poster',30],['abacus','Giant abacus',50],['blocks','Shape blocks',30],['mobile','Shapes mobile',40],['calc','Big calculator',25],['gradcap','Thinking cap',40,'Thinking cap']],
+ history:[['map','Map of Texas',35],['flag','Texas flag',30],['longhorn','Longhorn skull',35],['alamo','Alamo model',55],['coonskin','Coonskin cap',40,'Coonskin cap'],['cowboy','Cowboy hat',35,'Cowboy hat'],['bluebonnet','Bluebonnets',20],['banner','"Come and Take It" banner',40],['plaque','Longhorn plaque',35]],
+ math:[['pi','Pi poster',25],['shapes','Geometry poster',25],['pizza','Fraction pizza poster',30],['abacus','Giant abacus',50],['blocks','Shape blocks',30],['mobile','Shapes mobile',40],['calc','Big calculator',25],['gradcap','Thinking cap',40,'Thinking cap'],['pi2','Circle formula poster',25]],
  ela:[['alpha','Alphabet poster',25],['poem','Poetry poster',25],['bookmonth','Book of the Month',30],['shelf','Tall bookshelf',50],['typewriter','Typewriter',45],['bunting','Letter bunting',35],['quill','Quill and ink',25],['beret','Poet beret',35,'Beret']]};
 function roomPanel(r){
  const lv=roomLevel(r),own=S.decor[r]||{},kids=S.students[r],its=DECO[r],nm=ROOMS[r].n;
@@ -633,6 +639,7 @@ const THEME={history:{wall:'#ecd9bd',side:'#e3cda9',front:'#f3e6cf',floor:'#c9a0
  math:{wall:'#d5e3f3',side:'#c7d8ec',front:'#e6eef8',floor:'#d6dfe3',line:'#b9c6cc',board:['Math','a² + b² = c²']},
  ela:{wall:'#e4d9ef',side:'#d9cbe8',front:'#efe8f6',floor:'#c9b39a',line:'#a8917a',board:['ELA','Read · Write · Think']}};
 function roomSvg(r,lv,kids,own){
+ const IMG='img/rooms/'+r+'_'+['messy','half','clean'][Math.max(0,Math.min(2,lv))]+'.jpg';
  const T=THEME[r],X=(sd,s)=>500+sd*500*s,C=s=>280-280*s,F=s=>280+360*s,s0=.42;
  const W=(sd,s,v)=>[X(sd,s),C(s)+(F(s)-C(s))*v];
  const pts=a=>a.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
@@ -668,28 +675,35 @@ function roomSvg(r,lv,kids,own){
   if(has('bunting'))deco+=`<path d="M300 ${C(.6)+6} Q500 ${C(.6)+50} 700 ${C(.6)+6}" fill="none" stroke="${K}" stroke-width="1.5"/>`+[0,1,2,3,4,5,6].map(i=>{const t=(i+.5)/7,x=300+400*t,y=C(.6)+6+44*4*t*(1-t);return `<polygon points="${x-12},${y} ${x+12},${y} ${x},${y+22}" fill="${['#ff8fb1','#ffd36b','#7ccf6e','#6fb7ff','#b47cf0','#ff8fb1','#ffd36b'][i]}" stroke="${K}" stroke-width="1.5"/><text x="${x}" y="${y+13}" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="10" fill="${K}">${'STORIES'[i]}</text>`}).join('');
  }
  /* furniture */
- let furn='';const deskTop='#d79a62',deskFace='#b07a45';
+ let furn='',fp='';const deskTop='#d79a62',deskFace='#b07a45';
  if(r==='history'){
   const rows=[[[176,282,388],420,72],[[150,270,390],506,86]];let k=0;
   rows.forEach(([xs,y,w])=>xs.forEach((x,i)=>{const c=seated[k++];if(c)furn+=catAt(c.co,x+4,y-w*.86,w-8,i===1);furn+=`<rect x="${x-6}" y="${y}" width="${w+12}" height="12" rx="3" fill="${deskTop}" ${st}/><rect x="${x}" y="${y+12}" width="${w}" height="${w*.42}" fill="${deskFace}" ${st}/>`}));
-  if(has('bluebonnet'))furn+=`<g><rect x="400" y="490" width="16" height="16" rx="3" fill="#e9ecf3" stroke="${K}" stroke-width="2"/>${[0,1,2].map(i=>`<circle cx="${402+i*6}" cy="${482-i%2*6}" r="5" fill="#5b6fd8"/>`).join('')}</g>`;
-  if(has('cowboy'))furn+=`<g transform="translate(182 498)"><ellipse cx="0" cy="8" rx="26" ry="6" fill="#a0643a" stroke="${K}" stroke-width="2"/><path d="M-14 8 Q-14 -10 0 -12 Q14 -10 14 8Z" fill="#b8763e" stroke="${K}" stroke-width="2"/></g>`;
+  if(has('bluebonnet'))fp+=`<g><rect x="400" y="490" width="16" height="16" rx="3" fill="#e9ecf3" stroke="${K}" stroke-width="2"/>${[0,1,2].map(i=>`<circle cx="${402+i*6}" cy="${482-i%2*6}" r="5" fill="#5b6fd8"/>`).join('')}</g>`;
+  if(has('cowboy'))fp+=`<g transform="translate(182 498)"><ellipse cx="0" cy="8" rx="26" ry="6" fill="#a0643a" stroke="${K}" stroke-width="2"/><path d="M-14 8 Q-14 -10 0 -12 Q14 -10 14 8Z" fill="#b8763e" stroke="${K}" stroke-width="2"/></g>`;
  }
  if(r==='math'){
   seated.forEach((c,i)=>{furn+=catAt(c.co,[180,262,344,426][i],358,84,i%2===1)});
   furn+=`<ellipse cx="350" cy="470" rx="200" ry="34" fill="${deskTop}" ${st}/><path d="M150 470 v12 a200 34 0 0 0 400 0 v-12 a200 34 0 0 1 -400 0z" fill="${deskFace}" ${st}/><rect x="338" y="500" width="24" height="70" fill="#7a5233" ${st}/><ellipse cx="350" cy="574" rx="60" ry="10" fill="#7a5233" ${st}/>`;
-  if(has('calc'))furn+=`<rect x="190" y="452" width="34" height="22" rx="3" fill="#3a3442" stroke="${K}" stroke-width="2" transform="rotate(-8 207 463)"/><rect x="194" y="455" width="26" height="6" fill="#bfeac6" transform="rotate(-8 207 463)"/>`;
-  if(has('blocks'))furn+=`<rect x="470" y="452" width="18" height="18" fill="#e5484d" stroke="${K}" stroke-width="2"/><polygon points="494,470 504,452 514,470" fill="#ffd36b" stroke="${K}" stroke-width="2"/><circle cx="526" cy="462" r="8" fill="#5b8def" stroke="${K}" stroke-width="2"/>`;
-  if(has('gradcap'))furn+=`<g transform="translate(320 456)"><polygon points="-24,0 0,-10 24,0 0,10" fill="#2b2140"/><rect x="-10" y="2" width="20" height="8" fill="#2b2140"/><path d="M18 1 v12" stroke="#ffd36b" stroke-width="2"/></g>`;
+  if(has('calc'))fp+=`<rect x="190" y="452" width="34" height="22" rx="3" fill="#3a3442" stroke="${K}" stroke-width="2" transform="rotate(-8 207 463)"/><rect x="194" y="455" width="26" height="6" fill="#bfeac6" transform="rotate(-8 207 463)"/>`;
+  if(has('blocks'))fp+=`<rect x="470" y="452" width="18" height="18" fill="#e5484d" stroke="${K}" stroke-width="2"/><polygon points="494,470 504,452 514,470" fill="#ffd36b" stroke="${K}" stroke-width="2"/><circle cx="526" cy="462" r="8" fill="#5b8def" stroke="${K}" stroke-width="2"/>`;
+  if(has('gradcap'))fp+=`<g transform="translate(320 456)"><polygon points="-24,0 0,-10 24,0 0,10" fill="#2b2140"/><rect x="-10" y="2" width="20" height="8" fill="#2b2140"/><path d="M18 1 v12" stroke="#ffd36b" stroke-width="2"/></g>`;
  }
  if(r==='ela'){
   furn+=`<rect x="300" y="384" width="150" height="47" fill="#a0643a" ${st}/>${[0,1,2,3,4,5,6,7,8].map(i=>lv<1&&i%3===0?'':`<rect x="${306+i*15}" y="${390+(i%2)*4}" width="12" height="${36-(i%2)*4}" fill="${['#e5484d','#6fb7ff','#ffd36b','#7ccf6e','#b47cf0'][i%5]}" stroke="${K}" stroke-width="1"/>`).join('')}`;
   furn+=`<ellipse cx="310" cy="560" rx="230" ry="56" fill="#ff9cc2" opacity=".85" ${st}/><ellipse cx="310" cy="560" rx="180" ry="40" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="8 8"/>`;
   const bb=[[180,548,'#6fb7ff'],[310,572,'#ffd36b'],[440,548,'#7ccf6e']];
   bb.forEach(([x,y,col],i)=>{const c=seated[i];furn+=`<ellipse cx="${x}" cy="${y-6}" rx="56" ry="40" fill="${col}" ${st}/>`;if(c)furn+=catAt(c.co,x-42,y-110,84,i===2);furn+=`<path d="M${x-56} ${y-6} Q${x} ${y+42} ${x+56} ${y-6} Q${x} ${y+14} ${x-56} ${y-6}Z" fill="${col}" ${st}/>`});
-  if(has('quill'))furn+=`<g transform="translate(432 378)"><rect x="-8" y="-6" width="16" height="10" fill="#2b2140"/><path d="M2 -6 Q14 -36 26 -40 Q14 -26 4 -6" fill="#fff" stroke="${K}" stroke-width="1.5"/></g>`;
-  if(has('beret'))furn+=`<g transform="translate(322 378)"><ellipse cx="0" cy="0" rx="18" ry="7" fill="#e5484d" stroke="${K}" stroke-width="2"/><circle cx="0" cy="-7" r="2.5" fill="${K}"/></g>`;
+  if(has('quill'))fp+=`<g transform="translate(432 378)"><rect x="-8" y="-6" width="16" height="10" fill="#2b2140"/><path d="M2 -6 Q14 -36 26 -40 Q14 -26 4 -6" fill="#fff" stroke="${K}" stroke-width="1.5"/></g>`;
+  if(has('beret'))fp+=`<g transform="translate(322 378)"><ellipse cx="0" cy="0" rx="18" ry="7" fill="#e5484d" stroke="${K}" stroke-width="2"/><circle cx="0" cy="-7" r="2.5" fill="${K}"/></g>`;
  }
+ let furnI='';
+ if(IMG){const cl=(id,shape)=>`<defs><clipPath id="${id}">${shape}</clipPath></defs><image href="${IMG}" x="0" y="0" width="1000" height="640" preserveAspectRatio="none" clip-path="url(#${id})"/>`;
+  if(r==='history'){const rows=[[[212,317,423],418,74,[[163,414,98,52],[269,414,96,52],[375,414,96,52]]],[[188,312,432],503,90,[[129,499,120,62],[255,499,114,62],[376,499,112,62]]]];let k=0;
+   rows.forEach(([xs,y,w,rc],ri)=>{xs.forEach((x,i)=>{const c=seated[k++];if(c)furnI+=catAt(c.co,x-w/2,y-w*.86,w,i===1)});furnI+=cl('hd'+ri,rc.map(([x,y2,w2,h])=>`<rect x="${x}" y="${y2}" width="${w2}" height="${h}"/>`).join(''))})}
+  if(r==='math'){seated.forEach((c,i)=>{furnI+=catAt(c.co,[168,250,332,414][i],356,84,i%2===1)});furnI+=cl('mtab','<ellipse cx="330" cy="469" rx="199" ry="37"/><rect x="131" y="469" width="398" height="30"/>')}
+  if(r==='ela'){[[178,546],[308,568],[438,544]].forEach(([x,y],i)=>{const c=seated[i];if(c){furnI+=catAt(c.co,x-42,y-110,84,i===2);furnI+=cl('bb'+i,`<ellipse cx="${x}" cy="${y-6}" rx="60" ry="44"/>`)}})}
+  furnI+=fp}else furn+=fp;
  /* standing / table slot items (right side) */
  let sideS='',sideT='';
  if(r==='history'){
@@ -721,11 +735,12 @@ function roomSvg(r,lv,kids,own){
  <rect x="${x0}" y="${yc}" width="${x1-x0}" height="${yf-yc}" fill="${T.front}"/>
  <polygon points="${pts([W(1,.89,.18),W(1,.89,.5),W(1,.63,.5),W(1,.63,.18)])}" fill="#bfe3f7" stroke="#7a5233" stroke-width="6"/>${winPlanks}
  <rect x="330" y="200" width="300" height="110" rx="4" fill="#2f4a3e" stroke="#a0643a" stroke-width="6"/>${board}
- ${lights}${deco}${pcSvg(lv)}<g transform="translate(-918.6 39.8) scale(1.3)">${sideS}</g><g transform="translate(43.6 38.4) scale(1.3)">${sideT}</g>${furn}${openCats}${mess}
- ${dust?`<rect width="1000" height="640" fill="#6b5a3a" opacity="${dust}" pointer-events="none"/>`:''}
+ ${IMG?`<image href="${IMG}" x="0" y="0" width="1000" height="640" preserveAspectRatio="none"/>`+(lv>=2?propLayer(r,own,true):''):lights+deco}${pcSvg(lv,!!IMG,!!IMG)}${IMG?'':`<g transform="translate(-918.6 39.8) scale(1.3)">${sideS}</g><g transform="translate(43.6 38.4) scale(1.3)">${sideT}</g>`}${IMG?furnI.replace(fp,'')+(lv>=2?propLayer(r,own,false):''):furn}${openCats}${IMG?'':mess}
+${(IMG?(lv===0?.14:0):dust)?`<rect width="1000" height="640" fill="#3a2a20" opacity="${IMG?.14:dust}" pointer-events="none"/>`:''}
  </svg>`;
 }
 function sciSvg(lv,kids,own){
+ const IMG='img/rooms/science_'+['messy','half','clean'][Math.max(0,Math.min(2,lv))]+'.jpg';
  const X=(sd,s)=>500+sd*500*s,C=s=>280-280*s,F=s=>280+360*s,s0=.42;
  const W=(sd,s,v)=>[X(sd,s),C(s)+(F(s)-C(s))*v];
  const pts=a=>a.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
@@ -765,14 +780,14 @@ function sciSvg(lv,kids,own){
  <rect x="${x0}" y="${yc}" width="${x1-x0}" height="${yf-yc}" fill="#e3f1e8"/>
  <polygon points="${wq(1,.89,.63,.18,.5)}" fill="#bfe3f7" stroke="#7a5233" stroke-width="6"/>${winPlanks}
  <rect x="330" y="200" width="300" height="110" rx="4" fill="#2f4a3e" stroke="#a0643a" stroke-width="6"/>${board}
- ${lights}${deco}
- ${pcSvg(lv)}
+ ${IMG?`<image href="${IMG}" x="0" y="0" width="1000" height="640" preserveAspectRatio="none"/>`+(lv>=2?propLayer('science',own,true):''):lights+deco}
+ ${pcSvg(lv,!!IMG)}
  ${labCats}
- <rect x="160" y="430" width="370" height="16" rx="3" fill="#2b2733" stroke="${K}" stroke-width="2.5"/><rect x="170" y="446" width="350" height="78" fill="#6f8ba3" stroke="${K}" stroke-width="2.5"/>${[0,1,2,3].map(i=>`<rect x="${184+i*84}" y="458" width="72" height="26" rx="3" fill="#86a1b8" stroke="${K}" stroke-width="1.5"/><circle cx="${220+i*84}" cy="471" r="3" fill="${K}"/>`).join('')}
- ${bench}
+ ${IMG?`<defs><clipPath id="sbench"><rect x="155" y="428" width="380" height="100"/></clipPath></defs><image href="${IMG}" x="0" y="0" width="1000" height="640" preserveAspectRatio="none" clip-path="url(#sbench)"/>`:`<rect x="160" y="430" width="370" height="16" rx="3" fill="#2b2733" stroke="${K}" stroke-width="2.5"/><rect x="170" y="446" width="350" height="78" fill="#6f8ba3" stroke="${K}" stroke-width="2.5"/>${[0,1,2,3].map(i=>`<rect x="${184+i*84}" y="458" width="72" height="26" rx="3" fill="#86a1b8" stroke="${K}" stroke-width="1.5"/><circle cx="${220+i*84}" cy="471" r="3" fill="${K}"/>`).join('')}`}
+ ${IMG?(lv>=2?propLayer('science',own,false):''):bench}
  ${openCats}
- ${mess}
- ${dust?`<rect width="1000" height="640" fill="#6b5a3a" opacity="${dust}" pointer-events="none"/>`:''}
+ ${IMG?"":mess}
+${(IMG?(lv===0?.14:0):dust)?`<rect width="1000" height="640" fill="#3a2a20" opacity="${IMG?.14:dust}" pointer-events="none"/>`:''}
  </svg>`;
 }
 
@@ -791,7 +806,7 @@ const canType=()=>P.D&&isFinite(P.D.n)&&P.D.n!=null&&typeof P.D.n==='number';
 const WATCH={val:{w:5,lab:'A voice in the dark',ln:['Not that one.','Skip that one. Trust me.','That one is wrong. I am watching.','Nope. Not that.']},
  domino:{w:3,lab:'A cheerful voice in the dark',ln:['This one smells wrong. I ate a bug once.','I was born in a tire. Also, not this one.','I licked this answer. It is bad.','Not that one! Is it dinner yet?']},
  goose:{w:2,lab:'Something in the dark',ln:['Hrrk... hrrk... HURK. (A hairball lands on an answer.)','(A paw knocks an answer right off the desk.)','Mrrp. (swat)']}};
-function pawOf(who){const c={val:['#1b1416','#a8582a','#2a2124','#d98a9a'],goose:['#e8913f','#b8641f','#c06a28','#f3a0ad'],domino:['#1b1a1f','#1b1a1f','#f4f1ea','#d98a9a']}[who]||['#1b1416','#a8582a','#2a2124','#d98a9a'];
+function pawOf(who){if(ART_ROOMS)return `<img class="pawimg" src="img/bits/paw_${who==='goose'||who==='domino'?who:'val'}.png" alt="">`;const c={val:['#1b1416','#a8582a','#2a2124','#d98a9a'],goose:['#e8913f','#b8641f','#c06a28','#f3a0ad'],domino:['#1b1a1f','#1b1a1f','#f4f1ea','#d98a9a']}[who]||['#1b1416','#a8582a','#2a2124','#d98a9a'];
  return `<svg viewBox="0 0 120 90" aria-hidden="true"><path d="M120 40 L60 30 Q34 28 30 46 Q28 64 54 66 L120 70Z" fill="${c[0]}" stroke="#cfc4e8" stroke-width="2.5"/><path d="M60 31 Q72 40 70 66 L90 68 Q92 44 84 34Z" fill="${c[1]}"/>${who==='goose'?'<path d="M96 36 L94 68 M106 38 L105 69" stroke="#b8641f" stroke-width="4"/>':''}<ellipse cx="42" cy="52" rx="11" ry="9" fill="${c[2]}"/><circle cx="34" cy="40" r="5" fill="${c[2]}"/><circle cx="30" cy="52" r="5" fill="${c[2]}"/><circle cx="34" cy="63" r="5" fill="${c[2]}"/><ellipse cx="44" cy="52" rx="6" ry="5" fill="${c[3]}"/></svg>`}
 function pickWatcher(){const ks=Object.keys(WATCH),t=ks.reduce((a,k)=>a+WATCH[k].w,0);let r=Math.random()*t;for(const k of ks){r-=WATCH[k].w;if(r<0)return k}return 'val'}
 function usePaw(){if(P.ans!=null||P.paw)return;const who=pickWatcher(),W=WATCH[who];
@@ -868,15 +883,16 @@ function vGym(){
  <div style="margin-top:16px;position:relative"><canvas id="gym" class="gymc" aria-label="Dodgeball court"></canvas></div>
  <div class="row" style="margin-top:14px"><button class="btn gr" data-act="gymgo" id="gymgo">${P.res?'Play again':'Start'}</button></div><p class="hint">Tap a side of the court, swipe, or use the arrow keys.</p></div>`;
 }
+function pawImgEl(w){const i=new Image();i.src='img/bits/paw_'+w+'.png';return i}
 function svgImg(svg){const i=new Image();i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" '));return i}
 function gymMount(){
- const c=$('#gym'),w=c.clientWidth,h=Math.round(Math.min(520,w*.68)),dpr=window.devicePixelRatio||1;c.width=w*dpr;c.height=h*dpr;c.style.height=h+'px';const x=c.getContext('2d');x.scale(dpr,dpr);
+ const c=$('#gym'),w=c.clientWidth,h=Math.round(ART_ROOMS?w/1.85:Math.min(520,w*.68)),dpr=window.devicePixelRatio||1;c.width=w*dpr;c.height=h*dpr;c.style.height=h+'px';const x=c.getContext('2d');x.scale(dpr,dpr);
  const kids=Object.values(S.students).flat().filter(k=>k&&k.co).slice(0,10);
  const face=new Image();face.src='img/taffy-face.png';
  const mine=(kids[0]&&kids[0].co)||COATS[0];
- G={c,x,w,h,face,fur:mine.pts?mine.d:mine.f,cats:kids.map(k=>svgImg(catSvg(k.co))),paws:{val:svgImg(pawOf('val')),goose:svgImg(pawOf('goose')),domino:svgImg(pawOf('domino'))},
+ G={c,x,w,h,face,fur:mine.pts?mine.d:mine.f,cats:kids.map(k=>svgImg(catSvg(k.co))),paws:{val:pawImgEl('val'),goose:pawImgEl('goose'),domino:pawImgEl('domino')},
   lane:1,pl:1,run:false,ph:'ready',t:0,rack:RACK,balls:[],tx:.0,ttx:0,hold:0,st:'walk',stT:0,dodged:0,bonks:0,flash:0,say:'',sayT:0,swatUsed:false,hits:0,cx:[],last:0};
- G.vb={x0:w*.2,x1:w*.8,y0:h*.07,y1:h*.56};G.tsc=h*.0021;
+ G.vb=ART_ROOMS?{x0:w*.156,x1:w*.843,y0:h*.089,y1:h*.556}:{x0:w*.2,x1:w*.8,y0:h*.07,y1:h*.56};G.tsc=h*(ART_ROOMS?.0024:.0021);if(ART_ROOMS){G.bg=new Image();G.bg.onload=()=>drawGym();G.bg.src='img/rooms/gym_court.jpg'}
  const lane=e=>{const r=c.getBoundingClientRect(),px=(e.clientX-r.left)/r.width;G.lane=px<.36?0:px>.64?2:1};
  let sx=null;c.addEventListener('pointerdown',e=>{sx=e.clientX;lane(e)});
  c.addEventListener('pointerup',e=>{if(sx!=null&&Math.abs(e.clientX-sx)>40){G.lane=Math.max(0,Math.min(2,G.lane+(e.clientX>sx?1:-1)))}sx=null});
@@ -949,6 +965,7 @@ function drawTaffy(x,cx,fy,sc,arm,flat,t){
 function drawBall(x,bx,by,r,c){x.fillStyle=c;x.strokeStyle=K;x.lineWidth=Math.max(1.5,r*.12);x.beginPath();x.arc(bx,by,r,0,7);x.fill();x.stroke();x.beginPath();x.moveTo(bx-r*.7,by-r*.3);x.quadraticCurveTo(bx,by+r*.25,bx+r*.7,by-r*.3);x.stroke()}
 function drawGym(){
  if(!G)return;const {x,w,h,vb}=G;x.clearRect(0,0,w,h);
+ if(G.bg&&G.bg.complete&&G.bg.naturalWidth){x.drawImage(G.bg,0,0,w,h)}else{
  // ceiling, walls, floor
  x.fillStyle='#e9dcc4';x.beginPath();x.moveTo(0,0);x.lineTo(w,0);x.lineTo(vb.x1,vb.y0);x.lineTo(vb.x0,vb.y0);x.fill();
  x.fillStyle='#e3cfa8';x.beginPath();x.moveTo(0,0);x.lineTo(vb.x0,vb.y0);x.lineTo(vb.x0,vb.y1);x.lineTo(0,h*.86);x.fill();
@@ -968,6 +985,7 @@ function drawGym(){
  x.fillStyle='#fff';x.font='600 12px Fredoka, sans-serif';x.textAlign='center';x.fillText('PONDSWORTH',w/2,vb.y0+23);x.fillStyle='#d8433b';x.fillRect(vb.x0+8,vb.y0+(vb.y1-vb.y0)*.42,vb.x1-vb.x0-16,6);
  x.fillStyle='#fff';x.strokeStyle=K;x.lineWidth=2;x.beginPath();x.arc(vb.x1-30,vb.y0+28,13,0,7);x.fill();x.stroke();x.beginPath();x.moveTo(vb.x1-30,vb.y0+28);x.lineTo(vb.x1-30,vb.y0+19);x.moveTo(vb.x1-30,vb.y0+28);x.lineTo(vb.x1-23,vb.y0+30);x.stroke();
  for(const lx of [.3,.5,.7]){x.strokeStyle='#6b5b4a';x.lineWidth=1.5;x.beginPath();x.moveTo(w*lx,0);x.lineTo(w*lx,h*.05);x.stroke();x.fillStyle='#fff3b0';x.beginPath();x.ellipse(w*lx,h*.06,18,7,0,0,7);x.fill()}
+ }
  // ball rack (back left)
  const u=G.tsc*2,rx=vb.x0+10*u,ry=vb.y1;x.fillStyle='#8a8f99';x.fillRect(rx,ry-46*u,46*u,4*u);x.fillRect(rx,ry-24*u,46*u,4*u);x.fillRect(rx,ry-48*u,3*u,48*u);x.fillRect(rx+43*u,ry-48*u,3*u,48*u);
  for(let i=0;i<G.rack;i++){const row=i<5?0:1,col=i%5;drawBall(x,rx+(6+col*8.5)*u,ry-(row?55:31)*u,4.6*u,['#e5484d','#5b8def','#ffbe3d','#ff6fa5'][i%4])}
@@ -1037,12 +1055,58 @@ function vCafe(){
  <div class="hallsc">${cafeSvg(kids)}</div>
  ${kids.length?`<p class="hint">${kids.map(k=>esc(k.name)).join(', ')}</p>`:''}</div>`;
 }
+const ART_ROOMS=true;
+const PROPS={"ela__alpha":[68.5,114.5,113.0,168.5],"ela__beret":[306.5,367.5,31.0,18.5],"ela__bookmonth":[634.5,204.5,65.0,75.0],"ela__bunting":[299.5,117.0,401.0,68.5],"ela__poem":[738.5,182.5,53.0,93.5],"ela__quill":[422.8,336.5,39.0,45.5],"ela__shelf":[2,478,150,150],"ela__typewriter":[854.5,519.5,96.5,82.5],"history__alamo":[854.5,542.5,96.5,59.5],"history__banner":[428.5,106.0,143.0,88.0],"history__bluebonnet":[396.2,479.0,23.5,26.0],"history__coonskin":[27.8,549.5,77.0,87.0],"history__cowboy":[157.8,483.0,48.5,30.0],"history__flag":[739.0,183.0,52.0,93.0],"history__longhorn":[627.8,227.0,52.0,33.0],"history__map":[68.5,114.5,113.0,168.5],"math__abacus":[15.5,524.0,87.0,102.0],"math__blocks":[481.2,448.5,41.5,22.5],"math__calc":[191.5,447.0,31.0,30.0],"math__gradcap":[298.2,444.5,43.5,24.5],"math__mobile":[434.0,100.0,141.0,81.5],"math__pi":[68.5,114.5,113.0,168.5],"math__pizza":[634.5,204.5,65.0,75.0],"math__shapes":[738.5,182.5,53.0,93.5],"science__atom":[461.8,147.5,78.5,60.0],"science__beakers":[174.2,396.5,47.5,34.5],"science__bunsen":[304.5,399.0,15.0,30.0],"science__cell":[634.5,204.5,65.0,75.0],"science__microscope":[454.5,365.5,43.0,63.5],"science__periodic":[68.5,125.5,113.0,149.0],"science__planets":[738.5,182.5,53.0,87.5],"science__skeleton":[29.0,471.5,49.0,158.5],"science__terrarium":[862.0,503.0,82.0,98.5],"history__plaque":[276,212,40,36],"math__pi2":[150,300,46,70]};
+const WALLP=new Set(["periodic", "planets", "cell", "atom", "map", "flag", "banner", "longhorn", "plaque", "pi", "pi2", "shapes", "pizza", "mobile", "alpha", "poem", "bookmonth", "bunting", "quill", "beret"]);
+function propLayer(r,own,wall){let o='';for(const k in own){if(!own[k])continue;const m=PROPS[r+'__'+k];if(!m||WALLP.has(k)!==wall)continue;o+=`<image href="img/props/${r}__${k}.png" x="${m[0]}" y="${m[1]}" width="${m[2]}" height="${m[3]}" preserveAspectRatio="none"/>`}return o}
+
+function hallImg(){
+ const Z=1.672,P=a=>a.map(([x,y])=>(x*Z).toFixed(1)+','+(y*Z).toFixed(1)).join(' ');
+ const info=id=>id==='cafe'?{n:'Cafeteria',c:'#7ccf6e',open:1,fixed:1}:id==='gym'?{n:'Gym',c:'#e5484d',open:1,fixed:1}:id==='art'?{n:'Art Room',c:'#ff8fb1',open:1,fixed:1}:id==='library'?{n:'Library',c:'#a0643a',open:anyDone()?1:0}:{n:ROOMS[id].n,c:ROOMS[id].c,open:S.lessons[id].length>0};
+ const D={cafe:[[20,222],[133,236],[133,470],[20,560]],history:[[187,240],[255,250],[255,410],[187,465]],science:[[287,252],[332,258],[332,376],[287,402]],library:[[353,260],[385,264],[385,350],[353,366]],
+  art:[[868,236],[978,220],[978,560],[868,470]],gym:[[743,250],[813,238],[813,470],[743,420]],math:[[668,258],[713,250],[713,402],[668,378]],ela:[[616,264],[648,258],[648,366],[616,350]]};
+ const SG={cafe:[78,56,174,46],art:[745,56,174,46],history:[226,133,140,36],gym:[636,133,138,36],science:[313,176,120,31],math:[570,176,116,31],library:[373,207,103,27],ela:[524,207,102,27]};
+ const lerp=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+ const at=(q,u,v)=>{const top=lerp(q[0],q[1],u),bot=lerp(q[3],q[2],u);return lerp(top,bot,v)};
+ const nOpen=RK.filter(r=>S.lessons[r].length).length;let doors='';
+ for(const id in D){const q=D[id],o=info(id),lab=`${o.n}${o.open?'':', boarded up'}`,w=(q[1][0]-q[0][0]);let g=`<polygon points="${P(q)}" fill="#fff" fill-opacity="0"/>`;
+  if(!o.fixed&&o.open)g+=`<polygon points="${P(q)}" fill="${o.c}" opacity=".42" style="mix-blend-mode:multiply"/>`;
+  if(!o.open)for(const [a,b] of [[.2,.4],[.58,.48],[.82,.88]]){const p1=at(q,.02,a),p2=at(q,.98,b),sw=(w*.13*Z).toFixed(1);g+=`<line x1="${(p1[0]*Z).toFixed(1)}" y1="${(p1[1]*Z).toFixed(1)}" x2="${(p2[0]*Z).toFixed(1)}" y2="${(p2[1]*Z).toFixed(1)}" stroke="#3a2617" stroke-width="${(+sw+4).toFixed(1)}" stroke-linecap="round"/><line x1="${(p1[0]*Z).toFixed(1)}" y1="${(p1[1]*Z).toFixed(1)}" x2="${(p2[0]*Z).toFixed(1)}" y2="${(p2[1]*Z).toFixed(1)}" stroke="#b9824c" stroke-width="${sw}" stroke-linecap="round"/>`}
+  const sg=SG[id];g+=`<rect x="${sg[0]*Z}" y="${sg[1]*Z}" width="${sg[2]*Z}" height="${sg[3]*Z}" fill="#fff" fill-opacity="0"/>`;
+  doors+=`<g class="hd" data-act="door" data-id="${id}" role="button" tabindex="0" aria-label="${esc(lab)}">${g}</g>`}
+ const goose=gooseHere?`<g class="goose" data-act="door" data-id="door"><image href="img/bits/goose_lying.png" x="796" y="520" width="170" height="48" preserveAspectRatio="xMidYMax meet"/></g>`:'';
+ const dark=Math.max(0,.55-.11*nOpen).toFixed(2);
+ return `<svg viewBox="0 0 1672 941" role="group" aria-label="The school hallway">
+ <defs><radialGradient id="hsh2" cx="836" cy="500" r="760" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#07050d" stop-opacity=".9"/><stop offset=".25" stop-color="#07050d" stop-opacity=".55"/><stop offset=".6" stop-color="#07050d" stop-opacity="0"/></radialGradient></defs>
+ <image href="img/rooms/hallway.jpg" x="0" y="0" width="1672" height="941"/>
+ <rect width="1672" height="941" fill="url(#hsh2)" opacity="${dark}" pointer-events="none"/>
+ <g class="hd" data-act="door" data-id="door" role="button" tabindex="0" aria-label="The locked door at the end of the hall"><rect x="${474*Z}" y="${256*Z}" width="${56*Z}" height="${78*Z}" fill="#fff" fill-opacity="0"/></g>
+ ${goose}${doors}</svg>`;
+}
+function cafeImg(kids){
+ const IM='img/rooms/cafeteria.jpg',seat=[],stand=[];kids.forEach((k,i)=>{(i%2===0&&seat.length<8?seat:stand.length<8?stand:seat.length<8?seat:[]).push(k)});
+ const back=seat.filter((_,i)=>i%2===1),front=seat.filter((_,i)=>i%2===0);
+ const bx=[162,230,298,366],fx=[104,190,276,362];
+ const cl=(id,sh)=>`<defs><clipPath id="${id}">${sh}</clipPath></defs><image href="${IM}" x="0" y="0" width="1000" height="640" preserveAspectRatio="none" clip-path="url(#${id})"/>`;
+ const backCats=back.map((k,i)=>catAt(k.co,bx[i],445-66*.86,66,i%2===1)).join(''),frontCats=front.map((k,i)=>catAt(k.co,fx[i],538-84*.86,84,i%2===0)).join('');
+ const spots=[[560,470,66,0],[648,466,66,1],[740,470,66,0],[830,466,66,1],[590,566,86,1],[700,572,86,0],[812,566,86,1],[910,620,92,0]];
+ const standers=stand.map((k,i)=>{const [cx,by,w,fl]=spots[i];return catAt(k.co,cx-w/2,by-w*1.3,w,!!fl)}).join('');
+ const chat=stand.length>1?`<g><ellipse cx="604" cy="364" rx="22" ry="14" fill="#fff" stroke="${K}" stroke-width="2"/><circle cx="596" cy="364" r="2.4" fill="${K}"/><circle cx="604" cy="364" r="2.4" fill="${K}"/><circle cx="612" cy="364" r="2.4" fill="${K}"/></g>`:'';
+ const chat2=stand.length>5?`<g><ellipse cx="756" cy="440" rx="22" ry="14" fill="#fff" stroke="${K}" stroke-width="2"/><path d="M748 442 q8 -12 16 0" fill="none" stroke="#ff6fa5" stroke-width="3" stroke-linecap="round"/></g>`:'';
+ const lid=(x,y,d)=>`<g class="lid" style="animation-delay:${d}s"><ellipse cx="${x}" cy="${y}" rx="22" ry="8" fill="#1b1528"/></g>`;
+ return `<svg viewBox="0 0 1000 640" role="img" aria-label="The cafeteria, with ${kids.length} student${kids.length===1?'':'s'}">
+ <image href="${IM}" x="0" y="0" width="1000" height="640" preserveAspectRatio="none"/>
+ ${lid(733,119,.4)}${lid(803,119,2.3)}${lid(733,163,1.3)}
+ ${backCats}${cl('cbk','<rect x="141" y="440" width="316" height="48"/>')}${frontCats}${cl('cft','<rect x="91" y="532" width="388" height="54"/>')}
+ ${standers}${chat}${chat2}</svg>`;
+}
 function catAt(co,x,y,w,flip,cls=''){
  const h=w*1.3,inner=catSvg(co).replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'');
  const sv=`<svg x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" viewBox="0 0 200 260">${inner}</svg>`;
  return flip?`<g transform="translate(${(2*x+w).toFixed(1)},0) scale(-1,1)">${sv}</g>`:sv;
 }
 function cafeSvg(kids){
+ if(ART_ROOMS)return cafeImg(kids);
  const seat=[],stand=[];kids.forEach((k,i)=>{(i%2===0&&seat.length<8?seat:stand.length<8?stand:seat.length<8?seat:[]).push(k)});
  const fishT=(x,y)=>`<rect x="${x-20}" y="${y-7}" width="40" height="12" rx="3" fill="#dfe6ee" stroke="${K}" stroke-width="1.5"/><path d="M${x-11} ${y-1} q7 -6 14 0 q-7 6 -14 0z M${x+3} ${y-1} l6 -4 v8z" fill="#ffbe3d" stroke="${K}" stroke-width="1"/>`;
  const back=seat.filter((_,i)=>i%2===1),front=seat.filter((_,i)=>i%2===0);
