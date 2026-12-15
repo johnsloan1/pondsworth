@@ -63,7 +63,7 @@ async function api(req, env, path) {
   if (!(await isBoss(req, env))) return json({ error: 'Sign in as Boss first.' }, 401);
   if (path === '/api/check') return json({ ok: true });
   if (path === '/api/ai' && m === 'POST') return ai(req, env);
-  const key = path === '/api/save' ? 'boss:save' : path === '/api/art' ? 'boss:art' : null;
+  const key = path === '/api/save' ? 'boss:save' : path === '/api/art' ? 'boss:art' : path === '/api/pics' ? 'boss:pics' : null;
   if (!key) return json({ error: 'Not found' }, 404);
   if (m === 'GET') return json((await env.SAVES.get(key, 'json')) || null);
   if (m === 'PUT') {
