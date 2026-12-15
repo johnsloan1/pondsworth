@@ -290,7 +290,23 @@ function earSvg(co,st,front){const c=co.pts?co.d:co.f,er=co.er||'up',P='#f3a6bd'
   case 'tuft':return L+R+`<path d="M62 37 l-5 -13 M64 36 l0 -14 M66 37 l5 -12 M138 37 l5 -13 M136 36 l0 -14 M134 37 l-5 -12" stroke="${K}" stroke-width="2.5" stroke-linecap="round"/>`;
   case 'flop':return L+`<path d="M144 84 L141 50 L110 60 Z" fill="${c}" ${st}/><path d="M137 74 L136 56 L119 62Z" fill="${P}"/><path d="M141 50 Q154 42 164 62 Q150 62 141 50Z" fill="${c}" ${st}/>`;
   default:return L+R}}
-function catSvg(co,cls=''){
+const PAINTCAT=true;
+/* Painted cats: pale gray parts from ChatGPT, tinted per coat in code. */
+function furF(hex,id){const v=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/220);return `<filter id="${id}" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="linear" slope="${v[0].toFixed(3)}"/><feFuncG type="linear" slope="${v[1].toFixed(3)}"/><feFuncB type="linear" slope="${v[2].toFixed(3)}"/></feComponentTransfer></filter>`}
+function catPaint(co,cls){
+ const f=co.f,d=co.d||f,pc=co.pts?co.d:f,ey=co.ey||'#2b2140',er=co.er||'up',tl=co.tl==='ring'?'curl':(co.tl||'curl');
+ const fid='fu'+f.slice(1),pid='fp'+pc.slice(1),I=(n,flt,extra='')=>`<image href="img/cat/cat_${n}.png" x="0" y="0" width="200" height="260" preserveAspectRatio="none"${flt?` filter="url(#${flt})"`:''}${extra}/>`;
+ const mark=co.pts?`<g filter="url(#mk${d.slice(1)})" opacity=".9"><image href="img/cat/cat_points.png" x="0" y="0" width="200" height="260" preserveAspectRatio="none" clip-path="url(#ptop)"/><image href="img/cat/cat_points.png" x="0" y="9" width="200" height="260" preserveAspectRatio="none" clip-path="url(#pbot)"/></g>`:co.d?`<image href="img/cat/cat_stripes.png" x="0" y="0" width="200" height="260" preserveAspectRatio="none" filter="url(#mk${d.slice(1)})" opacity=".75"/>`:'';
+ const mkF=co.d?`<filter id="mk${d.slice(1)}" color-interpolation-filters="sRGB"><feFlood flood-color="${d}"/><feComposite in2="SourceAlpha" operator="in"/></filter>`:'';
+ return `<svg viewBox="0 0 200 260" class="${cls}" aria-hidden="true"><defs>${furF(f,fid)}${pc!==f?furF(pc,pid):''}${mkF}<clipPath id="ptop"><rect x="0" y="0" width="200" height="208"/></clipPath><clipPath id="pbot"><rect x="0" y="208" width="200" height="60"/></clipPath><clipPath id="armclip"><rect x="0" y="150" width="70" height="56"/><rect x="130" y="150" width="70" height="56"/></clipPath></defs>
+ <g class="sw-tail">${I('tail_'+tl,pc!==f?pid:fid)}</g>
+ ${er!=='fold'?I('ears_'+er,pc!==f?pid:fid):''}
+ ${I('body',fid)}${mark}
+ ${er==='fold'?I('ears_fold',pc!==f?pid:fid):''}
+ ${wearL(co.w,'pants')}${wearL(co.w,'body')}${I('arms',fid)}${co.pts?`<image href="img/cat/cat_points.png" x="0" y="0" width="200" height="260" preserveAspectRatio="none" filter="url(#mk${d.slice(1)})" opacity=".9" clip-path="url(#armclip)"/>`:''}
+ <g class="blink"><ellipse cx="80" cy="102" rx="6.6" ry="8.6" fill="${ey}" stroke="${K}" stroke-width="1.4"/><ellipse cx="120" cy="102" rx="6.6" ry="8.6" fill="${co.ey2||ey}" stroke="${K}" stroke-width="1.4"/><ellipse cx="80" cy="103" rx="2.4" ry="5.6" fill="#1b1530"/><ellipse cx="120" cy="103" rx="2.4" ry="5.6" fill="#1b1530"/><circle cx="82" cy="98.5" r="1.8" fill="#fff"/><circle cx="122" cy="98.5" r="1.8" fill="#fff"/></g>
+ ${wearL(co.w,'neck')}${wearL(co.w,'face')}${wearL(co.w,'head')}${wearL(co.w,'hand')}</svg>`}
+function catSvg(co,cls=''){if(PAINTCAT)return catPaint(co,cls);
  const f=co.f,d=co.d,b=co.b,ey=co.ey||'#2b2140',pc=co.pts?co.d:f,st=`stroke="${K}" stroke-width="3" stroke-linejoin="round"`;
  const noodle=(p,w,c)=>`<path d="${p}" fill="none" stroke="${K}" stroke-width="${w+6}" stroke-linecap="round"/><path d="${p}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
  return `<svg viewBox="0 0 200 260" class="${cls}" aria-hidden="true">
